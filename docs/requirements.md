@@ -87,14 +87,19 @@ Building custom panel/page surfaces gives full control over Beads workflows whil
 
 ---
 
-## 6. Open Questions for the Next Requirements Session
+## 6. Resolved Design Decisions (MVP)
 
-Before finalizing the MVP spec and building the first extension skeleton, we should explicitly decide:
+Decisions finalized before implementing Milestone 1 (MVP):
 
-1. **Primary MVP UI surface:** Right-hand rail panel only, full-screen page (`contributes.page: true`), or both from day one?
-2. **Project & worktree resolution:** How should the service locate `.beads/` when an OpenChamber session is opened inside a git worktree vs. the primary repo checkout (and when switching projects)?
-3. **Field editing UX:** Markdown editing/preview behavior for `description`, `design`, `acceptance`, and `notes`; conflict handling if an agent updates a bead via `bd` while it is open in the panel (polling vs. file/Dolt refresh vs. manual refresh).
-4. **Dolt / write semantics:** How should mutations interact with `bd`'s Dolt auto-commit setting and `--actor` flag?
-5. **Session-to-bead linking model:** Should links live solely in OpenChamber's session link/attach mechanism, in extension persistent data, in bead notes/metadata, or a combination?
-6. **Built-artifact Git strategy:** Commit built `panel/main.js` and `service/main.js` directly on `main` (simplest Git URL install) or publish them on a dedicated `#release` branch + GitHub release ZIPs?
-7. **Target OpenChamber minimum version:** Check your locally installed OpenChamber version and pin `engines.openchamber` to the lowest version supporting all chosen SDK features.
+1. **Primary MVP UI surface:** Right-hand rail panel (`contributes.panel`) + composer `+` attach menu (`contributes.attach: "panel"`). Full-screen page (`contributes.page: true`) is tracked separately for a post-MVP milestone (`ocbd-5ed`).
+2. **Project & worktree resolution (version-resilient):**
+   - Always spawn `bd` with `cwd: directory` and `shell: false` (never `-C <dir>`, maximizing compatibility across older and newer `bd` releases and keeping Windows command lines short).
+   - Detect workspaces via `bd where --json` (5 s TTL cache), automatically falling back to walking parent directories (and following `.git` `commondir` for linked git worktrees) if an older `bd` lacks `where`.
+   - Serialize all `bd` operations per resolved `databasePath` via `KeyedQueue` to prevent embedded Dolt file-lock contention.
+   - Use `bd ready --json` for the Ready tab (instead of `bd list --ready --json`), and fall back automatically from `bd show --include-comments --include-dependents --json` to plain `bd show <id> --json` + `bd comments <id> --json` when older `bd` versions reject newer flags.
+3. **Field editing UX & conflict handling:** Multiline Markdown editing with an **Edit / Preview** toggle (safe DOM-only renderer via `@openchamber/sdk/ui`'s `mountText`, zero `innerHTML`) for `description`, `design`, `acceptance`, and `notes`. Refresh on panel open, directory change, `host.onSessionLifecycle` (`completed`), and manual Refresh; compare `updated_at` before writes and surface a non-destructive **Reload latest** vs. **Overwrite with my edits** banner on `409 CONFLICT`.
+4. **Dolt / write semantics:** Do **not** pass `--dolt-auto-commit` or `--actor` flags (and omit `contributes.settings` from MVP) so the extension respects each repository's native `bd` configuration and stays compatible with pre-Dolt `bd` releases.
+5. **Session-to-bead linking model:** OpenChamber-native only (`attach`, `startSession`, `sessionLink`/`sessionUnlink` gated on `features.sessionLinks`, read back via `onSessions`) using `beads://issue/<id>`. Avoids cluttering `.beads/` history with machine-specific OpenChamber session IDs.
+6. **Built-artifact Git strategy:** Commit built `panel/main.js` (classic IIFE) and `service/main.js` (self-contained Node 22 ESM) directly on `main` so OpenChamber can install directly from a Git URL without a build step.
+7. **Target OpenChamber minimum version:** Local OpenChamber Desktop is **v2.12.1** (`@openchamber/sdk` `^2.12.1`). `engines.openchamber` is pinned to `>=2.10.0`, with optional capabilities (`features.sessionLinks`) feature-gated at runtime.
+8. **MVP Scope Additions:** Includes the **Ready** tab, **Claim / Close / Reopen** transitions (with optional reason), and **read-only** dependencies (clickable to navigate between beads) and comments from `bd show`. Interactive dependency editing and comment posting are tracked post-MVP (`ocbd-ehd`).

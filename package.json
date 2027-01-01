@@ -9,7 +9,39 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "verify:env": "node -e \"import('@openchamber/sdk/schemas').then(m => console.log('OpenChamber SDK schemas ready:', typeof m.parseManifestJson))\""
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "check:package": "node scripts/check-package.mjs",
+    "verify:env": "node -e \"import('@openchamber/sdk/schemas').then(m => console.log('OpenChamber SDK schemas ready:', typeof m.parseManifestJson))\"",
+    "verify": "npm run typecheck && npm run build && npm run check:package && npm test"
+  },
+  "openchamber": {
+    "apiVersion": 1,
+    "engines": {
+      "openchamber": ">=2.10.0"
+    },
+    "id": "beads",
+    "name": "Beads",
+    "icon": "icon.svg",
+    "contributes": {
+      "panel": {
+        "entry": "panel/index.html"
+      },
+      "attach": "panel",
+      "capabilities": [
+        "sessions"
+      ],
+      "service": {
+        "entry": "service/main.js",
+        "runtime": "host",
+        "permissions": {
+          "exec": [
+            "bd"
+          ]
+        }
+      }
+    }
   },
   "devDependencies": {
     "@openchamber/sdk": "^2.12.1",
