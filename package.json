@@ -1,0 +1,20 @@
+{
+  "name": "openchamber-beads",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "OpenChamber extension integrating the Beads (bd) issue tracker.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "verify:env": "node -e \"import('@openchamber/sdk/schemas').then(m => console.log('OpenChamber SDK schemas ready:', typeof m.parseManifestJson))\""
+  },
+  "devDependencies": {
+    "@openchamber/sdk": "^2.12.1",
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0"
+  }
+}

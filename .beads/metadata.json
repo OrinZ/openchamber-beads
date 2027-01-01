@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "openchamber_beads",
+  "project_id": "a90fef18-57a5-428b-9245-62c53286eed6"
+}

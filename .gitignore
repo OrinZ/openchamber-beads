@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Temporary build / packaging outputs
+build/
+dist/
+*.zip
+*.tgz
+
+# Logs & local env
+*.log
+npm-debug.log*
+.env
+.env.*
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+
+# Note: package-lock.json and future built OpenChamber extension bundles
+# (e.g. panel/main.js, service/main.js) are intentionally NOT ignored here
+# unless the project switches to a dedicated release branch for Git installs.
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
